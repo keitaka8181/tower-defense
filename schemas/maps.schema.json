@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/maps.schema.json",
+  "title": "Maps",
+  "description": "盤面とルートの定義。経路探索は行わず、waypoints をセル座標で直接指定する。",
+  "type": "object",
+  "required": ["version", "cellSize", "maps"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "cellSize": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "default": 48,
+      "description": "1セルの辺の長さ（px）。全マップ共通。"
+    },
+    "maps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/map" }
+    }
+  },
+  "$defs": {
+    "map": {
+      "type": "object",
+      "required": ["id", "name", "cols", "rows", "paths", "blocked"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "cols": { "type": "integer", "minimum": 4, "maximum": 40 },
+        "rows": { "type": "integer", "minimum": 4, "maximum": 30 },
+        "difficulty": {
+          "enum": ["easy", "normal", "hard"],
+          "default": "normal"
+        },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "pathColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "経路。添字が waves.json の spawnIndex に対応する。",
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "blocked": {
+          "type": "array",
+          "description": "経路以外に設置を禁止するセル。装飾物や地形に対応させる。",
+          "items": { "$ref": "#/$defs/cell" }
+        },
+        "buildableOverride": {
+          "type": "array",
+          "description": "経路上でも例外的に設置を許可するセル。通常は空。",
+          "items": { "$ref": "#/$defs/cell" }
+        },
+        "decorations": {
+          "type": "array",
+          "description": "当たり判定を持たない装飾。描画のみ。",
+          "items": {
+            "type": "object",
+            "required": ["cell", "sprite"],
+            "additionalProperties": false,
+            "properties": {
+              "cell": { "$ref": "#/$defs/cell" },
+              "sprite": { "type": "string" },
+              "layer": { "enum": ["below", "above"], "default": "below" }
+            }
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "object",
+      "required": ["waypoints"],
+      "additionalProperties": false,
+      "properties": {
+        "waypoints": {
+          "type": "array",
+          "minItems": 2,
+          "description": "セル座標の列。先頭が出現地点、末尾が防衛目標。隣接する2点間は直線で補間し、セルの中心を通る。",
+          "items": { "$ref": "#/$defs/cell" }
+        },
+        "pathWidthCells": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1,
+          "description": "描画上の道幅。設置禁止判定には waypoints が通過するセルを用いる。"
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "required": ["cx", "cy"],
+      "additionalProperties": false,
+      "description": "グリッド座標。左上が (0,0)。ピクセル中心は (cx + 0.5) * cellSize。",
+      "properties": {
+        "cx": { "type": "integer", "minimum": 0 },
+        "cy": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "cellSize": 48,
+      "maps": [
+        {
+          "id": "meadow",
+          "name": "牧草地",
+          "cols": 16,
+          "rows": 10,
+          "difficulty": "easy",
+          "backgroundColor": "#2e4a32",
+          "pathColor": "#8d6e4a",
+          "paths": [
+            {
+              "waypoints": [
+                { "cx": 0, "cy": 4 },
+                { "cx": 4, "cy": 4 },
+                { "cx": 4, "cy": 1 },
+                { "cx": 9, "cy": 1 },
+                { "cx": 9, "cy": 7 },
+                { "cx": 13, "cy": 7 },
+                { "cx": 13, "cy": 4 },
+                { "cx": 15, "cy": 4 }
+              ],
+              "pathWidthCells": 1
+            }
+          ],
+          "blocked": [
+            { "cx": 6, "cy": 5 },
+            { "cx": 7, "cy": 5 },
+            { "cx": 11, "cy": 2 }
+          ],
+          "buildableOverride": []
+        },
+        {
+          "id": "canyon",
+          "name": "峡谷",
+          "cols": 16,
+          "rows": 10,
+          "difficulty": "hard",
+          "backgroundColor": "#3b3229",
+          "pathColor": "#a1885f",
+          "paths": [
+            {
+              "waypoints": [
+                { "cx": 0, "cy": 8 },
+                { "cx": 3, "cy": 8 },
+                { "cx": 3, "cy": 2 },
+                { "cx": 7, "cy": 2 },
+                { "cx": 7, "cy": 6 },
+                { "cx": 11, "cy": 6 },
+                { "cx": 11, "cy": 1 },
+                { "cx": 15, "cy": 1 }
+              ]
+            }
+          ],
+          "blocked": [
+            { "cx": 5, "cy": 4 },
+            { "cx": 5, "cy": 5 },
+            { "cx": 9, "cy": 3 },
+            { "cx": 9, "cy": 4 },
+            { "cx": 13, "cy": 6 },
+            { "cx": 13, "cy": 7 }
+          ]
+        }
+      ]
+    }
+  ]
+}

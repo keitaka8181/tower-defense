@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/enemies.schema.json",
+  "title": "Enemies",
+  "description": "敵ユニットの基礎パラメータ。ウェーブごとの倍率は waves.json 側で指定する。",
+  "type": "object",
+  "required": ["version", "enemies"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "enemies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/enemy" }
+    }
+  },
+  "$defs": {
+    "enemy": {
+      "type": "object",
+      "required": ["id", "name", "hp", "speed", "reward", "leakDamage"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "hp": { "type": "number", "exclusiveMinimum": 0 },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "移動速度（px/秒）。1セル=48px なので 48 で毎秒1マス。"
+        },
+        "armor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.9,
+          "default": 0,
+          "description": "ダメージ軽減率。0.9 を上限とし、必ず 1 以上のダメージが通るようにする。"
+        },
+        "reward": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "撃破時の獲得資金。"
+        },
+        "leakDamage": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "終点到達時に失うライフ。"
+        },
+        "scoreValue": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 10,
+          "description": "撃破時のスコア加算。ScoreValidator の理論上限計算にも使う。"
+        },
+        "slowResist": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0,
+          "description": "減速効果の強さにかける軽減率。1 で完全耐性。"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 12,
+          "description": "当たり判定の半径（px）。円としてのみ扱う。"
+        },
+        "flying": {
+          "type": "boolean",
+          "default": false,
+          "description": "true の場合、経路を無視して始点から終点へ直線移動する。未実装機能のための予約。"
+        },
+        "onDeathSpawn": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "撃破時に別の敵を出現させる。分裂型の表現に使う。",
+          "required": ["enemyId", "count"],
+          "properties": {
+            "enemyId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "spreadPx": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0,
+              "description": "経路上の前後にばらけさせる距離。"
+            }
+          }
+        },
+        "sprite": {
+          "type": "object",
+          "required": ["sheet", "frames"],
+          "additionalProperties": false,
+          "properties": {
+            "sheet": { "type": "string" },
+            "frames": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["x", "y", "w", "h"],
+                "additionalProperties": false,
+                "properties": {
+                  "x": { "type": "integer", "minimum": 0 },
+                  "y": { "type": "integer", "minimum": 0 },
+                  "w": { "type": "integer", "exclusiveMinimum": 0 },
+                  "h": { "type": "integer", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "fps": { "type": "number", "minimum": 0, "default": 8 }
+          }
+        },
+        "tint": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "スプライト未用意時のフォールバック描画色。"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "enemies": [
+        {
+          "id": "grunt",
+          "name": "グラント",
+          "hp": 60,
+          "speed": 52,
+          "armor": 0,
+          "reward": 8,
+          "leakDamage": 1,
+          "scoreValue": 10,
+          "radius": 12,
+          "tint": "#8bc34a"
+        },
+        {
+          "id": "runner",
+          "name": "ランナー",
+          "hp": 32,
+          "speed": 105,
+          "armor": 0,
+          "reward": 10,
+          "leakDamage": 1,
+          "scoreValue": 12,
+          "slowResist": 0.25,
+          "radius": 10,
+          "tint": "#ffc107"
+        },
+        {
+          "id": "armored",
+          "name": "アーマード",
+          "hp": 150,
+          "speed": 36,
+          "armor": 0.45,
+          "reward": 18,
+          "leakDamage": 2,
+          "scoreValue": 25,
+          "radius": 15,
+          "tint": "#78909c"
+        }
+      ]
+    }
+  ]
+}

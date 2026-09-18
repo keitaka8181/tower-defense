@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/waves.schema.json",
+  "title": "Waves",
+  "description": "ウェーブの進行定義。1プレイ4〜5分で決着する総量に収めること。",
+  "type": "object",
+  "required": ["version", "startingGold", "startingLives", "prepSeconds", "waves"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "startingGold": { "type": "integer", "minimum": 0 },
+    "startingLives": { "type": "integer", "minimum": 1, "maximum": 99 },
+    "prepSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "description": "各ウェーブ開始前の準備時間（秒）。プレイヤーは「次へ」で切り上げられる。"
+    },
+    "earlyStartBonusPerSecond": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 5,
+      "description": "準備時間を切り上げた残り秒数 1 秒あたりのスコア。"
+    },
+    "sellRefundRate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.7,
+      "description": "タワー売却時の払い戻し率。累計投資額に掛けて切り捨てる。"
+    },
+    "waves": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/wave" }
+    }
+  },
+  "$defs": {
+    "wave": {
+      "type": "object",
+      "required": ["index", "groups"],
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1始まりのウェーブ番号。配列順と一致させること。"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "UI 表示用の見出し。省略時は「WAVE n」。"
+        },
+        "clearBonus": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "ウェーブ完了時に得られる資金。"
+        },
+        "isBoss": {
+          "type": "boolean",
+          "default": false,
+          "description": "true なら演出とBGMを切り替える。"
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "description": "同時並行で処理される出現グループ。複数種を混ぜる場合に使う。",
+          "items": { "$ref": "#/$defs/group" }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["enemyId", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "enemyId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "enemies.json に存在する id。起動時検証で突き合わせる。"
+        },
+        "count": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "intervalSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.8,
+          "description": "この グループ内の出現間隔。"
+        },
+        "delaySeconds": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "ウェーブ開始からこのグループの出現が始まるまでの待ち。"
+        },
+        "spawnIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "マップに複数の経路がある場合の出現地点。単一経路なら 0。"
+        },
+        "hpMultiplier": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1,
+          "description": "enemies.json の hp に掛ける倍率。後半ウェーブの強化はここで行う。"
+        },
+        "speedMultiplier": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "rewardMultiplier": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "startingGold": 200,
+      "startingLives": 10,
+      "prepSeconds": 12,
+      "earlyStartBonusPerSecond": 5,
+      "sellRefundRate": 0.7,
+      "waves": [
+        {
+          "index": 1,
+          "clearBonus": 20,
+          "groups": [{ "enemyId": "grunt", "count": 8, "intervalSeconds": 1.0 }]
+        },
+        {
+          "index": 2,
+          "clearBonus": 25,
+          "groups": [{ "enemyId": "grunt", "count": 12, "intervalSeconds": 0.8 }]
+        },
+        {
+          "index": 3,
+          "clearBonus": 30,
+          "groups": [
+            { "enemyId": "grunt", "count": 10, "intervalSeconds": 0.8 },
+            { "enemyId": "runner", "count": 4, "intervalSeconds": 1.2, "delaySeconds": 4 }
+          ]
+        },
+        {
+          "index": 4,
+          "clearBonus": 35,
+          "groups": [
+            { "enemyId": "runner", "count": 12, "intervalSeconds": 0.6 }
+          ]
+        },
+        {
+          "index": 5,
+          "clearBonus": 45,
+          "groups": [
+            { "enemyId": "grunt", "count": 14, "intervalSeconds": 0.7, "hpMultiplier": 1.2 },
+            { "enemyId": "armored", "count": 2, "intervalSeconds": 3.0, "delaySeconds": 6 }
+          ]
+        },
+        {
+          "index": 6,
+          "clearBonus": 50,
+          "groups": [
+            { "enemyId": "armored", "count": 5, "intervalSeconds": 2.5 },
+            { "enemyId": "runner", "count": 8, "intervalSeconds": 0.8, "delaySeconds": 3 }
+          ]
+        },
+        {
+          "index": 7,
+          "clearBonus": 60,
+          "groups": [
+            { "enemyId": "grunt", "count": 20, "intervalSeconds": 0.5, "hpMultiplier": 1.5 }
+          ]
+        },
+        {
+          "index": 8,
+          "clearBonus": 70,
+          "groups": [
+            { "enemyId": "armored", "count": 8, "intervalSeconds": 1.8, "hpMultiplier": 1.3 },
+            { "enemyId": "runner", "count": 10, "intervalSeconds": 0.7, "delaySeconds": 5, "speedMultiplier": 1.15 }
+          ]
+        },
+        {
+          "index": 9,
+          "clearBonus": 85,
+          "groups": [
+            { "enemyId": "grunt", "count": 24, "intervalSeconds": 0.45, "hpMultiplier": 1.8 },
+            { "enemyId": "armored", "count": 6, "intervalSeconds": 2.0, "delaySeconds": 4, "hpMultiplier": 1.5 }
+          ]
+        },
+        {
+          "index": 10,
+          "label": "FINAL",
+          "isBoss": true,
+          "clearBonus": 120,
+          "groups": [
+            { "enemyId": "armored", "count": 12, "intervalSeconds": 1.4, "hpMultiplier": 2.2, "rewardMultiplier": 1.5 },
+            { "enemyId": "runner", "count": 16, "intervalSeconds": 0.5, "delaySeconds": 6, "speedMultiplier": 1.25 },
+            { "enemyId": "grunt", "count": 20, "intervalSeconds": 0.4, "delaySeconds": 10, "hpMultiplier": 2.0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/towers.schema.json",
+  "title": "Towers",
+  "description": "設置可能なタワーの定義。levels[0] が初期状態で、以降がアップグレード段階。",
+  "type": "object",
+  "required": ["version", "towers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "スキーマ互換性の判定に使う。破壊的変更のたびに上げる。"
+    },
+    "towers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tower" }
+    }
+  },
+  "$defs": {
+    "tower": {
+      "type": "object",
+      "required": ["id", "name", "kind", "targeting", "footprint", "levels"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "一意な識別子。waves.json などからこの値で参照する。"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "description": { "type": "string", "maxLength": 120 },
+        "kind": {
+          "enum": ["single", "splash", "slow"],
+          "description": "攻撃の解決方法。single=単体、splash=着弾点範囲、slow=単体+減速付与。"
+        },
+        "targeting": {
+          "enum": ["first", "last", "nearest", "strongest", "weakest"],
+          "default": "first",
+          "description": "既定のターゲット選択戦略。first は終点に最も近い敵。"
+        },
+        "footprint": {
+          "type": "object",
+          "required": ["w", "h"],
+          "additionalProperties": false,
+          "description": "占有セル数。現状は 1x1 のみを想定するが拡張余地として持つ。",
+          "properties": {
+            "w": { "type": "integer", "minimum": 1, "maximum": 3 },
+            "h": { "type": "integer", "minimum": 1, "maximum": 3 }
+          }
+        },
+        "sprite": { "$ref": "#/$defs/spriteRef" },
+        "sfx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fire": { "type": "string" },
+            "place": { "type": "string" },
+            "upgrade": { "type": "string" }
+          }
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "配列の添字がレベル。全タワーで長さを揃えなくてよい。",
+          "items": { "$ref": "#/$defs/level" }
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": ["cost", "range", "damage", "fireRate"],
+      "additionalProperties": false,
+      "properties": {
+        "cost": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "この段階に到達するための支払い額。levels[0] は設置コスト。"
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "射程（ピクセル）。1セル=48px。"
+        },
+        "damage": { "type": "number", "minimum": 0 },
+        "fireRate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "description": "毎秒の発射回数。"
+        },
+        "projectileSpeed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 480,
+          "description": "弾速（px/秒）。省略時は即着弾として扱わず既定値を用いる。"
+        },
+        "homing": {
+          "type": "boolean",
+          "default": false,
+          "description": "true なら弾が敵を追尾する。false は発射時の座標へ直進。"
+        },
+        "splashRadius": {
+          "type": "number",
+          "minimum": 0,
+          "description": "kind=splash のとき必須。着弾点からの巻き込み半径（px）。"
+        },
+        "splashFalloff": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "description": "半径の外縁でのダメージ倍率。中心は 1.0 で線形に減衰。"
+        },
+        "slow": {
+          "$ref": "#/$defs/slowEffect",
+          "description": "kind=slow のとき必須。"
+        },
+        "armorPierce": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0,
+          "description": "敵の装甲率からこの値を引いてダメージを計算する。"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "splashRadius": { "type": "number" } }, "required": ["splashRadius"] },
+          "then": { "properties": { "splashRadius": { "exclusiveMinimum": 0 } } }
+        }
+      ]
+    },
+    "slowEffect": {
+      "type": "object",
+      "required": ["factor", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "移動速度にかける倍率。0.6 なら 40% 減速。"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "効果時間（秒）。重ねがけは上書きではなく、より強い方を採用し時間を更新する。"
+        }
+      }
+    },
+    "spriteRef": {
+      "type": "object",
+      "required": ["sheet", "frames"],
+      "additionalProperties": false,
+      "properties": {
+        "sheet": { "type": "string", "description": "public/ からの相対パス。" },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["x", "y", "w", "h"],
+            "additionalProperties": false,
+            "properties": {
+              "x": { "type": "integer", "minimum": 0 },
+              "y": { "type": "integer", "minimum": 0 },
+              "w": { "type": "integer", "exclusiveMinimum": 0 },
+              "h": { "type": "integer", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "fps": { "type": "number", "minimum": 0, "default": 0 },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "描画基準点。0.5,0.5 で中心。",
+          "properties": {
+            "x": { "type": "number", "default": 0.5 },
+            "y": { "type": "number", "default": 0.5 }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "towers": [
+        {
+          "id": "arrow",
+          "name": "アローターワー",
+          "description": "単体を高速で狙い撃つ。序盤の主力。",
+          "kind": "single",
+          "targeting": "first",
+          "footprint": { "w": 1, "h": 1 },
+          "levels": [
+            { "cost": 50, "range": 120, "damage": 8, "fireRate": 2.0, "projectileSpeed": 520 },
+            { "cost": 60, "range": 140, "damage": 13, "fireRate": 2.4, "projectileSpeed": 520 },
+            { "cost": 90, "range": 160, "damage": 20, "fireRate": 3.0, "projectileSpeed": 560, "armorPierce": 0.15 }
+          ]
+        },
+        {
+          "id": "cannon",
+          "name": "キャノン",
+          "description": "着弾点の周囲を巻き込む。密集に強い。",
+          "kind": "splash",
+          "targeting": "strongest",
+          "footprint": { "w": 1, "h": 1 },
+          "levels": [
+            { "cost": 110, "range": 140, "damage": 22, "fireRate": 0.7, "projectileSpeed": 300, "splashRadius": 48, "splashFalloff": 0.5 },
+            { "cost": 130, "range": 155, "damage": 34, "fireRate": 0.8, "projectileSpeed": 300, "splashRadius": 58, "splashFalloff": 0.5 },
+            { "cost": 190, "range": 175, "damage": 52, "fireRate": 0.9, "projectileSpeed": 320, "splashRadius": 70, "splashFalloff": 0.6, "armorPierce": 0.2 }
+          ]
+        },
+        {
+          "id": "frost",
+          "name": "フロスト",
+          "description": "ほぼ削れないが、確実に足を止める。",
+          "kind": "slow",
+          "targeting": "first",
+          "footprint": { "w": 1, "h": 1 },
+          "levels": [
+            { "cost": 70, "range": 110, "damage": 2, "fireRate": 1.2, "projectileSpeed": 400, "slow": { "factor": 0.7, "duration": 1.5 } },
+            { "cost": 80, "range": 125, "damage": 3, "fireRate": 1.4, "projectileSpeed": 400, "slow": { "factor": 0.6, "duration": 2.0 } },
+            { "cost": 120, "range": 145, "damage": 5, "fireRate": 1.6, "projectileSpeed": 440, "slow": { "factor": 0.45, "duration": 2.5 } }
+          ]
+        }
+      ]
+    }
+  ]
+}
