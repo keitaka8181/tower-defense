@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "towers": [
+    {
+      "id": "arrow",
+      "name": "アローターワー",
+      "description": "単体を高速で狙い撃つ。序盤の主力。",
+      "kind": "single",
+      "targeting": "first",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "levels": [
+        {
+          "cost": 50,
+          "range": 120,
+          "damage": 8,
+          "fireRate": 2.0,
+          "projectileSpeed": 520
+        },
+        {
+          "cost": 60,
+          "range": 140,
+          "damage": 13,
+          "fireRate": 2.4,
+          "projectileSpeed": 520
+        },
+        {
+          "cost": 90,
+          "range": 160,
+          "damage": 20,
+          "fireRate": 3.0,
+          "projectileSpeed": 560,
+          "armorPierce": 0.15
+        }
+      ]
+    },
+    {
+      "id": "cannon",
+      "name": "キャノン",
+      "description": "着弾点の周囲を巻き込む。密集に強い。",
+      "kind": "splash",
+      "targeting": "strongest",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "levels": [
+        {
+          "cost": 110,
+          "range": 140,
+          "damage": 22,
+          "fireRate": 0.7,
+          "projectileSpeed": 300,
+          "splashRadius": 48,
+          "splashFalloff": 0.5
+        },
+        {
+          "cost": 130,
+          "range": 155,
+          "damage": 34,
+          "fireRate": 0.8,
+          "projectileSpeed": 300,
+          "splashRadius": 58,
+          "splashFalloff": 0.5
+        },
+        {
+          "cost": 190,
+          "range": 175,
+          "damage": 52,
+          "fireRate": 0.9,
+          "projectileSpeed": 320,
+          "splashRadius": 70,
+          "splashFalloff": 0.6,
+          "armorPierce": 0.2
+        }
+      ]
+    },
+    {
+      "id": "frost",
+      "name": "フロスト",
+      "description": "ほぼ削れないが、確実に足を止める。",
+      "kind": "slow",
+      "targeting": "first",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "levels": [
+        {
+          "cost": 70,
+          "range": 110,
+          "damage": 2,
+          "fireRate": 1.2,
+          "projectileSpeed": 400,
+          "slow": {
+            "factor": 0.7,
+            "duration": 1.5
+          }
+        },
+        {
+          "cost": 80,
+          "range": 125,
+          "damage": 3,
+          "fireRate": 1.4,
+          "projectileSpeed": 400,
+          "slow": {
+            "factor": 0.6,
+            "duration": 2.0
+          }
+        },
+        {
+          "cost": 120,
+          "range": 145,
+          "damage": 5,
+          "fireRate": 1.6,
+          "projectileSpeed": 440,
+          "slow": {
+            "factor": 0.45,
+            "duration": 2.5
+          }
+        }
+      ]
+    }
+  ]
+}

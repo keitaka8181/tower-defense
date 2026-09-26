@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "startingGold": 200,
+  "startingLives": 10,
+  "prepSeconds": 12,
+  "earlyStartBonusPerSecond": 5,
+  "sellRefundRate": 0.7,
+  "waves": [
+    {
+      "index": 1,
+      "clearBonus": 20,
+      "groups": [
+        {
+          "enemyId": "grunt",
+          "count": 8,
+          "intervalSeconds": 1.0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "clearBonus": 25,
+      "groups": [
+        {
+          "enemyId": "grunt",
+          "count": 12,
+          "intervalSeconds": 0.8
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "clearBonus": 30,
+      "groups": [
+        {
+          "enemyId": "grunt",
+          "count": 10,
+          "intervalSeconds": 0.8
+        },
+        {
+          "enemyId": "runner",
+          "count": 4,
+          "intervalSeconds": 1.2,
+          "delaySeconds": 4
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "clearBonus": 35,
+      "groups": [
+        {
+          "enemyId": "runner",
+          "count": 12,
+          "intervalSeconds": 0.6
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "clearBonus": 45,
+      "groups": [
+        {
+          "enemyId": "grunt",
+          "count": 14,
+          "intervalSeconds": 0.7,
+          "hpMultiplier": 1.2
+        },
+        {
+          "enemyId": "armored",
+          "count": 2,
+          "intervalSeconds": 3.0,
+          "delaySeconds": 6
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "clearBonus": 50,
+      "groups": [
+        {
+          "enemyId": "armored",
+          "count": 5,
+          "intervalSeconds": 2.5
+        },
+        {
+          "enemyId": "runner",
+          "count": 8,
+          "intervalSeconds": 0.8,
+          "delaySeconds": 3
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "clearBonus": 60,
+      "groups": [
+        {
+          "enemyId": "grunt",
+          "count": 20,
+          "intervalSeconds": 0.5,
+          "hpMultiplier": 1.5
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "clearBonus": 70,
+      "groups": [
+        {
+          "enemyId": "armored",
+          "count": 8,
+          "intervalSeconds": 1.8,
+          "hpMultiplier": 1.3
+        },
+        {
+          "enemyId": "runner",
+          "count": 10,
+          "intervalSeconds": 0.7,
+          "delaySeconds": 5,
+          "speedMultiplier": 1.15
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "clearBonus": 85,
+      "groups": [
+        {
+          "enemyId": "grunt",
+          "count": 24,
+          "intervalSeconds": 0.45,
+          "hpMultiplier": 1.8
+        },
+        {
+          "enemyId": "armored",
+          "count": 6,
+          "intervalSeconds": 2.0,
+          "delaySeconds": 4,
+          "hpMultiplier": 1.5
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "label": "FINAL",
+      "isBoss": true,
+      "clearBonus": 120,
+      "groups": [
+        {
+          "enemyId": "armored",
+          "count": 12,
+          "intervalSeconds": 1.4,
+          "hpMultiplier": 2.2,
+          "rewardMultiplier": 1.5
+        },
+        {
+          "enemyId": "runner",
+          "count": 16,
+          "intervalSeconds": 0.5,
+          "delaySeconds": 6,
+          "speedMultiplier": 1.25
+        },
+        {
+          "enemyId": "grunt",
+          "count": 20,
+          "intervalSeconds": 0.4,
+          "delaySeconds": 10,
+          "hpMultiplier": 2.0
+        }
+      ]
+    }
+  ]
+}

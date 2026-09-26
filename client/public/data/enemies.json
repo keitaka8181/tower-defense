@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "enemies": [
+    {
+      "id": "grunt",
+      "name": "グラント",
+      "hp": 60,
+      "speed": 52,
+      "armor": 0,
+      "reward": 8,
+      "leakDamage": 1,
+      "scoreValue": 10,
+      "radius": 12,
+      "tint": "#8bc34a"
+    },
+    {
+      "id": "runner",
+      "name": "ランナー",
+      "hp": 32,
+      "speed": 105,
+      "armor": 0,
+      "reward": 10,
+      "leakDamage": 1,
+      "scoreValue": 12,
+      "slowResist": 0.25,
+      "radius": 10,
+      "tint": "#ffc107"
+    },
+    {
+      "id": "armored",
+      "name": "アーマード",
+      "hp": 150,
+      "speed": 36,
+      "armor": 0.45,
+      "reward": 18,
+      "leakDamage": 2,
+      "scoreValue": 25,
+      "radius": 15,
+      "tint": "#78909c"
+    }
+  ]
+}
