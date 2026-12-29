@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>タワーディフェンス</title>
+    <style>
+      body {
+        margin: 0;
+        background: #14181b;
+        color: #e8eaed;
+        font-family: system-ui, sans-serif;
+      }
+
+      /* 縦横比は canvas の width / height 属性から決まるので、高さは auto に任せる。 */
+      #game {
+        display: block;
+        margin: 0 auto;
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* display は指定しない。指定すると hidden 属性より優先され、常に表示されてしまう。 */
+      #error {
+        margin: 0;
+        padding: 16px;
+        color: #ff8a80;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <pre id="error" hidden></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
